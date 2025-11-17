@@ -1,0 +1,369 @@
+{% extends "base.html" %}
+
+{% block title %}Login - WEB Bonaire N.V.{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center mt-5">
+        <!-- Login Form -->
+        <div class="col-lg-5 col-md-6">
+            <div class="card shadow-lg">
+                <div class="card-header text-center bg-primary text-white">
+                    <h4><i class="bi bi-person-circle"></i> Staff Login</h4>
+                </div>
+                <div class="card-body">
+                    <form method="POST" action="{{ url_for('login') }}">
+                        <div class="mb-3">
+                            <label for="username" class="form-label"><strong>Username</strong></label>
+                            <input type="text" class="form-control form-control-lg" id="username" name="username" required autofocus placeholder="Enter username">
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="password" class="form-label"><strong>Password</strong></label>
+                            <input type="password" class="form-control form-control-lg" id="password" name="password" required placeholder="Enter password">
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary btn-lg w-100">
+                            <i class="bi bi-box-arrow-in-right"></i> Login
+                        </button>
+                    </form>
+                    
+                    <hr class="my-3">
+                    
+                    <div class="text-center">
+                        <a href="{{ url_for('index') }}" class="btn btn-outline-secondary btn-sm">
+                            <i class="bi bi-arrow-left"></i> Back to Home
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Demo Credentials & Workflow Guide -->
+        <div class="col-lg-7 col-md-6">
+            <div class="card shadow-lg">
+                <div class="card-header bg-success text-white">
+                    <h5><i class="bi bi-person-badge"></i> Demo Accounts & Workflow Guide</h5>
+                </div>
+                <div class="card-body" style="max-height: 600px; overflow-y: auto;">
+                    
+                    <!-- Demo Credentials -->
+                    <h6 class="text-primary mb-3"><i class="bi bi-key-fill"></i> All Demo Login Credentials</h6>
+                    
+                    <div class="table-responsive">
+                        <table class="table table-sm table-hover">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Department</th>
+                                    <th>Username</th>
+                                    <th>Password</th>
+                                    <th>Role</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><span class="badge bg-info">Customer Care</span></td>
+                                    <td><code>maria.cc</code></td>
+                                    <td><code>demo123</code></td>
+                                    <td>Registration</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="badge bg-warning text-dark">TSP Engineer</span></td>
+                                    <td><code>carlos.tsp</code></td>
+                                    <td><code>demo123</code></td>
+                                    <td>Site Inspection</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="badge bg-purple" style="background-color: #7b1fa2;">Engineering</span></td>
+                                    <td><code>miguel.eng</code></td>
+                                    <td><code>demo123</code></td>
+                                    <td>System Design</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="badge bg-success">Finance Manager</span></td>
+                                    <td><code>finance.manager</code></td>
+                                    <td><code>fm123</code></td>
+                                    <td>Finance Approval</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="badge bg-secondary">Warehouse</span></td>
+                                    <td><code>luis.warehouse</code></td>
+                                    <td><code>demo123</code></td>
+                                    <td>Meter Assignment</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="badge bg-danger">Technician</span></td>
+                                    <td><code>tech.bue</code></td>
+                                    <td><code>demo123</code></td>
+                                    <td>Installation</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="badge bg-primary">Customer Service</span></td>
+                                    <td><code>lisa.cs</code></td>
+                                    <td><code>demo123</code></td>
+                                    <td>Service Activation</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="badge bg-dark">Super Admin</span></td>
+                                    <td><code>admin</code></td>
+                                    <td><code>admin123</code></td>
+                                    <td>Full Access</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <hr class="my-4">
+                    
+                    <!-- Quick Workflow Guide -->
+                    <h6 class="text-primary mb-3"><i class="bi bi-arrow-repeat"></i> Demo Workflow: Follow an Application Through All 7 Stages</h6>
+                    
+                    <div class="accordion" id="workflowAccordion">
+                        
+                        <!-- Stage 1 -->
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#stage1">
+                                    <strong>1️⃣ Registration (Customer Care)</strong>
+                                </button>
+                            </h2>
+                            <div id="stage1" class="accordion-collapse collapse" data-bs-parent="#workflowAccordion">
+                                <div class="accordion-body">
+                                    <p><strong>Login:</strong> <code>maria.cc / demo123</code></p>
+                                    <ol class="small">
+                                        <li>Click <strong>"New Customer"</strong> in sidebar</li>
+                                        <li>Fill customer form (name, phone, email, ID)</li>
+                                        <li>Fill service details (electricity/water, connection size)</li>
+                                        <li>Click <strong>"Register Customer"</strong></li>
+                                        <li><strong>Note the Customer ID</strong> (e.g., 2511000001)</li>
+                                        <li><strong>Note the Application Number</strong> (e.g., APP-001)</li>
+                                    </ol>
+                                    <div class="alert alert-success small mb-0">
+                                        ✅ <strong>Result:</strong> Application created, status = "pending_inspection"
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Stage 2 -->
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#stage2">
+                                    <strong>2️⃣ Site Inspection (TSP Engineer)</strong>
+                                </button>
+                            </h2>
+                            <div id="stage2" class="accordion-collapse collapse" data-bs-parent="#workflowAccordion">
+                                <div class="accordion-body">
+                                    <p><strong>Login:</strong> <code>carlos.tsp / demo123</code></p>
+                                    <ol class="small">
+                                        <li>Dashboard shows <strong>"Pending Inspections"</strong></li>
+                                        <li>Click <strong>"View"</strong> on your application</li>
+                                        <li>Click <strong>"Start Inspection"</strong></li>
+                                        <li>Select inspection date</li>
+                                        <li>Choose <strong>Zone Classification</strong>:
+                                            <ul>
+                                                <li><span class="badge bg-success">GREEN</span> = Simple area (10 days)</li>
+                                                <li><span class="badge bg-secondary">GRAY</span> = Needs engineering (2-6 months)</li>
+                                                <li><span class="badge bg-danger">RED</span> = Complex area (6+ months)</li>
+                                            </ul>
+                                        </li>
+                                        <li>Fill distance, service type, notes</li>
+                                        <li>Click <strong>"Complete Inspection"</strong></li>
+                                    </ol>
+                                    <div class="alert alert-info small mb-0">
+                                        ℹ️ <strong>Next Step:</strong> GREEN → Customer Care (Quotation) | GRAY/RED → Engineering
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Stage 3 -->
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#stage3">
+                                    <strong>3️⃣ Engineering Design (For GRAY/RED zones only)</strong>
+                                </button>
+                            </h2>
+                            <div id="stage3" class="accordion-collapse collapse" data-bs-parent="#workflowAccordion">
+                                <div class="accordion-body">
+                                    <p><strong>Login:</strong> <code>miguel.eng / demo123</code></p>
+                                    <ol class="small">
+                                        <li>Click <strong>"Engineering"</strong> in sidebar</li>
+                                        <li>Dashboard shows <strong>"Pending Engineering Tasks"</strong></li>
+                                        <li>Click <strong>"View"</strong> on application</li>
+                                        <li>Click <strong>"Create Engineering Design"</strong></li>
+                                        <li>Fill design form:
+                                            <ul>
+                                                <li>Design Type: Standard/Custom</li>
+                                                <li>Estimated Cost: e.g., $2500</li>
+                                                <li>Design Notes: "Cable routing completed"</li>
+                                                <li>Estimated Completion Date</li>
+                                            </ul>
+                                        </li>
+                                        <li>Click <strong>"Submit Design"</strong></li>
+                                    </ol>
+                                    <div class="alert alert-success small mb-0">
+                                        ✅ <strong>Result:</strong> Engineering design created, quotation auto-generated → Finance
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Stage 4a -->
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#stage4a">
+                                    <strong>4️⃣ Finance Approval (2-Stage Process)</strong>
+                                </button>
+                            </h2>
+                            <div id="stage4a" class="accordion-collapse collapse" data-bs-parent="#workflowAccordion">
+                                <div class="accordion-body">
+                                    <p><strong>Step 1 - Finance Manager:</strong> <code>finance.manager / fm123</code></p>
+                                    <ol class="small">
+                                        <li>Dashboard shows <strong>"Pending Finance Approvals"</strong></li>
+                                        <li>Click <strong>"View"</strong> on quotation</li>
+                                        <li>Review amounts and details</li>
+                                        <li>Add comments (optional)</li>
+                                        <li>Click <strong>"Approve"</strong></li>
+                                    </ol>
+                                    
+                                    <hr>
+                                    
+                                    <p><strong>Step 2 - Technical Manager:</strong> <code>admin / admin123</code></p>
+                                    <ol class="small">
+                                        <li>Dashboard shows quotations with finance approval</li>
+                                        <li>Click <strong>"View"</strong> on quotation</li>
+                                        <li>Review technical aspects</li>
+                                        <li>Add technical comments (optional)</li>
+                                        <li>Click <strong>"Approve"</strong></li>
+                                    </ol>
+                                    <div class="alert alert-success small mb-0">
+                                        ✅ <strong>Result:</strong> Both approvals done, invoice auto-generated → Warehouse
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Stage 5 -->
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#stage5">
+                                    <strong>5️⃣ Meter Assignment (Warehouse)</strong>
+                                </button>
+                            </h2>
+                            <div id="stage5" class="accordion-collapse collapse" data-bs-parent="#workflowAccordion">
+                                <div class="accordion-body">
+                                    <p><strong>Login:</strong> <code>luis.warehouse / demo123</code></p>
+                                    <ol class="small">
+                                        <li>Dashboard shows <strong>"Pending Meter Assignments"</strong></li>
+                                        <li>Click <strong>"View"</strong> on application</li>
+                                        <li>Click <strong>"Assign Meter"</strong></li>
+                                        <li>Fill meter details:
+                                            <ul>
+                                                <li>Meter ID: e.g., MTR-2024-001</li>
+                                                <li>Meter Type: Electricity/Water</li>
+                                                <li>Model: e.g., SMART-E100</li>
+                                                <li>Serial Number</li>
+                                            </ul>
+                                        </li>
+                                        <li>Click <strong>"Assign Meter"</strong></li>
+                                        <li>System prompts to create work order</li>
+                                        <li>Fill work order (priority, notes)</li>
+                                        <li>Click <strong>"Create Work Order"</strong></li>
+                                    </ol>
+                                    <div class="alert alert-success small mb-0">
+                                        ✅ <strong>Result:</strong> Meter assigned, work order created → Business Unit
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Stage 6 -->
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#stage6">
+                                    <strong>6️⃣ Installation (Technician)</strong>
+                                </button>
+                            </h2>
+                            <div id="stage6" class="accordion-collapse collapse" data-bs-parent="#workflowAccordion">
+                                <div class="accordion-body">
+                                    <p><strong>Login:</strong> <code>tech.bue / demo123</code></p>
+                                    <ol class="small">
+                                        <li>Dashboard shows <strong>"Pending Installations"</strong></li>
+                                        <li>Click <strong>"View"</strong> on work order</li>
+                                        <li>Click <strong>"Start Installation"</strong></li>
+                                        <li>Fill installation form:
+                                            <ul>
+                                                <li>Installation Date: Today</li>
+                                                <li>Notes: "Meter installed, tested OK"</li>
+                                                <li>Status: Completed</li>
+                                            </ul>
+                                        </li>
+                                        <li>Click <strong>"Complete Installation"</strong></li>
+                                    </ol>
+                                    <div class="alert alert-success small mb-0">
+                                        ✅ <strong>Result:</strong> Installation complete → Customer Service
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Stage 7 -->
+                        <div class="accordion-item">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#stage7">
+                                    <strong>7️⃣ Service Activation (Customer Service)</strong>
+                                </button>
+                            </h2>
+                            <div id="stage7" class="accordion-collapse collapse" data-bs-parent="#workflowAccordion">
+                                <div class="accordion-body">
+                                    <p><strong>Login:</strong> <code>lisa.cs / demo123</code></p>
+                                    <ol class="small">
+                                        <li>Dashboard shows <strong>"Pending Activations"</strong></li>
+                                        <li>Click <strong>"View"</strong> on application</li>
+                                        <li>Click <strong>"Activate Service"</strong></li>
+                                        <li>Fill activation form:
+                                            <ul>
+                                                <li>Account Number: e.g., ACC-2024-001</li>
+                                                <li>Service Status: Active</li>
+                                                <li>Initial Reading: 0</li>
+                                                <li>Notes: "Service activated successfully"</li>
+                                            </ul>
+                                        </li>
+                                        <li>Click <strong>"Activate Service"</strong></li>
+                                    </ol>
+                                    <div class="alert alert-success small mb-0">
+                                        🎉 <strong>COMPLETE!</strong> Customer account fully active, application status = "completed"
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                    </div>
+                    
+                    <hr class="my-4">
+                    
+                    <!-- Quick Tips -->
+                    <div class="alert alert-warning small">
+                        <h6 class="alert-heading"><i class="bi bi-lightbulb"></i> Quick Tips</h6>
+                        <ul class="mb-0">
+                            <li><strong>Track Progress:</strong> Use the application tracker on main page (no login needed)</li>
+                            <li><strong>Super Admin:</strong> Login as <code>admin</code> to see all applications across departments</li>
+                            <li><strong>Export Data:</strong> PDFs and Excel exports available from application/invoice views</li>
+                            <li><strong>Test Different Zones:</strong> Try GREEN (fast), GRAY, and RED workflows</li>
+                        </ul>
+                    </div>
+                    
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.accordion-button:not(.collapsed) {
+    background-color: #e7f3ff;
+    color: #0066cc;
+}
+</style>
+{% endblock %}

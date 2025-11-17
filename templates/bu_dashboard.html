@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Business Unit{% endblock %}
+{% block content %}
+<h2><i class="bi bi-tools"></i> Business Unit Dashboard ({{ current_user.department }})</h2>
+<div class="row mt-4">
+    <div class="col-md-6"><div class="stat-card"><h2>{{ my_work_orders|length }}</h2><p>Pending Work Orders</p></div></div>
+    <div class="col-md-6"><div class="stat-card" style="background: linear-gradient(135deg, #28a745, #1e7e34);"><h2>{{ completed|length }}</h2><p>Recently Completed</p></div></div>
+</div>
+<div class="row mt-4">
+    <div class="col-md-6">
+        <div class="card"><div class="card-header">My Work Orders</div><div class="card-body">
+        {% if my_work_orders %}{% for wo in my_work_orders %}<div class="list-group-item mb-2"><h6>{{ wo.work_order_number }}</h6><p class="mb-1">{{ wo.customer.full_name }}</p><p class="small text-muted">{{ wo.connection_address }}</p><a href="{{ url_for('complete_installation', wo_id=wo.id) }}" class="btn btn-success btn-sm"><i class="bi bi-check-circle"></i> Complete Installation</a></div>{% endfor %}{% else %}<p class="text-muted text-center">No pending work orders</p>{% endif %}
+        </div></div>
+    </div>
+    <div class="col-md-6">
+        <div class="card"><div class="card-header">Recently Completed</div><div class="card-body">
+        {% for inst in completed %}<div class="list-group-item mb-2"><small>{{ inst.installation_date.strftime('%Y-%m-%d') }}</small><h6>{{ inst.customer_id }}</h6><p class="mb-0 small">Meter: {{ inst.meter_serial_number }}</p></div>{% endfor %}
+        </div></div>
+    </div>
+</div>
+{% endblock %}

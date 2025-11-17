@@ -1,0 +1,183 @@
+{% extends "base.html" %}
+
+{% block title %}Application {{ application.application_number }}{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <a href="javascript:history.back()" class="btn btn-secondary mb-3">
+            <i class="bi bi-arrow-left"></i> Back
+        </a>
+        
+        <h2>Application {{ application.application_number }}</h2>
+        <p class="text-muted">Complete application details and workflow progress</p>
+        
+        <!-- Workflow Progress -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <i class="bi bi-diagram-3"></i> Workflow Progress
+            </div>
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <span class="workflow-stage stage-registration">1. REGISTRATION</span>
+                    <i class="bi bi-arrow-right"></i>
+                    <span class="workflow-stage {% if inspection %}stage-inspection{% endif %}">2. INSPECTION</span>
+                    <i class="bi bi-arrow-right"></i>
+                    <span class="workflow-stage {% if engineering %}stage-engineering{% endif %}">3. ENGINEERING</span>
+                    <i class="bi bi-arrow-right"></i>
+                    <span class="workflow-stage {% if quotation %}stage-finance{% endif %}">4. FINANCE</span>
+                    <i class="bi bi-arrow-right"></i>
+                    <span class="workflow-stage stage-warehouse">5. WAREHOUSE</span>
+                    <i class="bi bi-arrow-right"></i>
+                    <span class="workflow-stage stage-installation">6. INSTALLATION</span>
+                    <i class="bi bi-arrow-right"></i>
+                    <span class="workflow-stage stage-activation">7. ACTIVATION</span>
+                </div>
+                <div class="mt-3 text-center">
+                    <strong>Current Stage:</strong> 
+                    <span class="workflow-stage stage-{{ application.current_stage }}">
+                        {{ application.current_stage|upper }}
+                    </span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="row">
+            <!-- Customer Info -->
+            <div class="col-md-6">
+                <div class="card mb-3">
+                    <div class="card-header">
+                        <i class="bi bi-person"></i> Customer Information
+                    </div>
+                    <div class="card-body">
+                        <p><strong>Customer ID:</strong> {{ customer.customer_id }}</p>
+                        <p><strong>Name:</strong> {{ customer.full_name }}</p>
+                        <p><strong>ID Number:</strong> {{ customer.id_number }}</p>
+                        <p><strong>Phone:</strong> {{ customer.contact_phone }}</p>
+                        <p><strong>Email:</strong> {{ customer.contact_email or 'N/A' }}</p>
+                        <p><strong>Type:</strong> {{ customer.customer_type|capitalize }}</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Application Info -->
+            <div class="col-md-6">
+                <div class="card mb-3">
+                    <div class="card-header">
+                        <i class="bi bi-file-earmark-text"></i> Application Details
+                    </div>
+                    <div class="card-body">
+                        <p><strong>Application #:</strong> {{ application.application_number }}</p>
+                        <p><strong>Service Type:</strong> 
+                            {% if application.service_type == 'electricity' %}
+                                <i class="bi bi-lightning-charge text-warning"></i> Electricity
+                            {% elif application.service_type == 'water' %}
+                                <i class="bi bi-water text-primary"></i> Water
+                            {% else %}
+                                <i class="bi bi-water text-primary"></i> <i class="bi bi-lightning-charge text-warning"></i> Both
+                            {% endif %}
+                        </p>
+                        <p><strong>Date:</strong> {{ application.application_date.strftime('%Y-%m-%d %H:%M') }}</p>
+                        <p><strong>Status:</strong> <span class="badge bg-info">{{ application.status }}</span></p>
+                        {% if customer.addresses %}
+                        <p><strong>Location:</strong><br>{{ customer.addresses[0].location_description }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        {% if inspection %}
+        <div class="card mb-3">
+            <div class="card-header" style="background-color: {% if inspection.zone_classification == 'GREEN' %}var(--web-green){% elif inspection.zone_classification == 'GRAY' %}var(--web-gray){% else %}var(--web-red){% endif %}; color: white;">
+                <i class="bi bi-geo-alt"></i> Inspection & Zone Classification
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <p><strong>Zone:</strong> <span class="badge badge-{{ inspection.zone_classification|lower }}">{{ inspection.zone_classification }}</span></p>
+                        <p><strong>Inspection Date:</strong> {{ inspection.inspection_date.strftime('%Y-%m-%d') }}</p>
+                        <p><strong>Nearest Transformer:</strong> {{ inspection.nearest_transformer_id }}</p>
+                        <p><strong>Distance:</strong> {{ inspection.distance_to_transformer }} meters</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>Grid Capacity:</strong> {{ inspection.grid_capacity_available }} kVA</p>
+                        <p><strong>Access Route:</strong><br>{{ inspection.access_route_description }}</p>
+                    </div>
+                </div>
+                {% if inspection.infrastructure_notes %}
+                <p class="mb-0"><strong>Infrastructure Notes:</strong><br>{{ inspection.infrastructure_notes }}</p>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+        
+        {% if engineering %}
+        <div class="card mb-3">
+            <div class="card-header">
+                <i class="bi bi-tools"></i> Engineering Details
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <p><strong>Cable Length:</strong> {{ engineering.cable_length_required }} meters</p>
+                        <p><strong>Cable Gauge:</strong> {{ engineering.cable_gauge }}</p>
+                        <p><strong>Transformer Upgrade:</strong> {{ 'Yes' if engineering.transformer_upgrade_needed else 'No' }}</p>
+                        <p><strong>Labor Hours:</strong> {{ engineering.estimated_labor_hours }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>Budget - Connection Costs:</strong> ${{ "%.2f"|format(engineering.budget_aansluitkosten) }}</p>
+                        <p><strong>Budget - Network Expansion:</strong> ${{ "%.2f"|format(engineering.budget_netuitbreiding) }}</p>
+                        <p><strong>WEB Subsidy:</strong> ${{ "%.2f"|format(engineering.web_subsidy_amount) }}</p>
+                        <p><strong>Customer Contribution:</strong> <strong class="text-success">${{ "%.2f"|format(engineering.customer_contribution) }}</strong></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+        
+        {% if quotation %}
+        <div class="card mb-3">
+            <div class="card-header" style="background-color: var(--web-green); color: white;">
+                <i class="bi bi-file-earmark-dollar"></i> Quotation
+            </div>
+            <div class="card-body">
+                <p><strong>Quotation #:</strong> {{ quotation.quotation_number }}</p>
+                <p><strong>Type:</strong> {{ quotation.quotation_type|capitalize }}</p>
+                <p><strong>Zone:</strong> <span class="badge badge-{{ quotation.zone|lower }}">{{ quotation.zone }}</span></p>
+                <p><strong>Connection Fee:</strong> ${{ "%.2f"|format(quotation.connection_fee) }}</p>
+                {% if quotation.additional_costs > 0 %}
+                <p><strong>Additional Costs:</strong> ${{ "%.2f"|format(quotation.additional_costs) }}</p>
+                {% endif %}
+                {% if quotation.supplementary_charges > 0 %}
+                <p><strong>Supplementary Charges:</strong> ${{ "%.2f"|format(quotation.supplementary_charges) }}</p>
+                {% endif %}
+                <hr>
+                <h5><strong>Total Amount:</strong> <span class="text-success">${{ "%.2f"|format(quotation.total_amount) }}</span></h5>
+                <p><strong>Status:</strong> <span class="badge bg-{{ 'success' if quotation.status == 'approved' else 'warning' }}">{{ quotation.status|upper }}</span></p>
+                
+                {% if quotation.finance_manager_approved %}
+                <div class="alert alert-success mt-3">
+                    <i class="bi bi-check-circle"></i> <strong>Finance Approved</strong><br>
+                    <small>{{ quotation.finance_approval_date.strftime('%Y-%m-%d %H:%M') }}</small>
+                    {% if quotation.finance_comments %}
+                    <br><small>{{ quotation.finance_comments }}</small>
+                    {% endif %}
+                </div>
+                {% endif %}
+                
+                {% if quotation.technical_manager_approved %}
+                <div class="alert alert-success mt-3">
+                    <i class="bi bi-check-circle"></i> <strong>Technical Approved</strong><br>
+                    <small>{{ quotation.technical_approval_date.strftime('%Y-%m-%d %H:%M') }}</small>
+                    {% if quotation.technical_comments %}
+                    <br><small>{{ quotation.technical_comments }}</small>
+                    {% endif %}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

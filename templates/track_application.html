@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Track Application - WEB Bonaire N.V.</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --web-blue: #0066cc;
+            --web-green: #28a745;
+            --web-gray: #6c757d;
+            --web-red: #dc3545;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8f9fa;
+        }
+        
+        .stage-complete {
+            background-color: #d4edda;
+            border-left: 4px solid #28a745;
+        }
+        
+        .stage-in-progress {
+            background-color: #fff3cd;
+            border-left: 4px solid #ffc107;
+        }
+        
+        .stage-pending {
+            background-color: #f8f9fa;
+            border-left: 4px solid #6c757d;
+        }
+        
+        .stage-rejected {
+            background-color: #f8d7da;
+            border-left: 4px solid #dc3545;
+        }
+        
+        .timeline {
+            position: relative;
+            padding: 20px 0;
+        }
+        
+        .timeline-item {
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            position: relative;
+        }
+        
+        .stage-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-right: 15px;
+        }
+        
+        .icon-complete {
+            background-color: #28a745;
+            color: white;
+        }
+        
+        .icon-in-progress {
+            background-color: #ffc107;
+            color: white;
+        }
+        
+        .icon-pending {
+            background-color: #6c757d;
+            color: white;
+        }
+        
+        .icon-rejected {
+            background-color: #dc3545;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header with Logo -->
+    <nav class="navbar navbar-dark bg-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="{{ url_for('index') }}">
+                <img src="{{ url_for('static', filename='images/web_bonaire_logo.png') }}" alt="WEB Bonaire" style="height: 40px; margin-right: 10px;">
+                WEB Bonaire N.V.
+            </a>
+            <a href="{{ url_for('index') }}" class="btn btn-outline-light">
+                <i class="bi bi-house"></i> Back to Home
+            </a>
+        </div>
+    </nav>
+
+    <div class="container mt-5">
+        <!-- Page Header -->
+        <div class="row mb-4">
+            <div class="col-12 text-center">
+                <h1 class="display-4">
+                    <i class="bi bi-search"></i> Track Your Application
+                </h1>
+                <p class="lead text-muted">Monitor the status of your water or electricity service application</p>
+            </div>
+        </div>
+
+        <!-- Search Form -->
+        <div class="row justify-content-center mb-5">
+            <div class="col-md-10">
+                <div class="card shadow">
+                    <div class="card-body p-4">
+                        <form method="GET" action="{{ url_for('track_application') }}" class="row g-3">
+                            <div class="col-md-4">
+                                <label class="form-label"><strong>Search By:</strong></label>
+                                <select class="form-select form-select-lg" name="search_type" required>
+                                    <option value="customer_id" {% if search_type == 'customer_id' %}selected{% endif %}>Customer ID</option>
+                                    <option value="app_number" {% if search_type == 'app_number' %}selected{% endif %}>Application Number</option>
+                                    <option value="meter_number" {% if search_type == 'meter_number' %}selected{% endif %}>Meter Number</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label"><strong>Enter Value:</strong></label>
+                                <input type="text" class="form-control form-control-lg" name="search_value" 
+                                       placeholder="e.g., 2511000001 or APP-001" 
+                                       value="{{ search_value }}" required>
+                            </div>
+                            <div class="col-md-2 d-flex align-items-end">
+                                <button type="submit" class="btn btn-primary btn-lg w-100">
+                                    <i class="bi bi-search"></i> Search
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Error Message -->
+        {% if error_message %}
+        <div class="row justify-content-center">
+            <div class="col-md-10">
+                <div class="alert alert-warning" role="alert">
+                    <i class="bi bi-exclamation-triangle"></i> {{ error_message }}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Results -->
+        {% if result %}
+        <div class="row justify-content-center">
+            <div class="col-md-10">
+                <!-- Customer Information -->
+                <div class="card shadow mb-4">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0"><i class="bi bi-person-circle"></i> Customer Information</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <p><strong>Customer ID:</strong> {{ result.customer.customer_id }}</p>
+                                <p><strong>Name:</strong> {{ result.customer.full_name }}</p>
+                                <p><strong>Email:</strong> {{ result.customer.email }}</p>
+                            </div>
+                            <div class="col-md-6">
+                                <p><strong>Phone:</strong> {{ result.customer.phone }}</p>
+                                <p><strong>ID Type:</strong> {{ result.customer.id_type }}</p>
+                                <p><strong>Registered:</strong> {{ result.customer.created_at.strftime('%Y-%m-%d %H:%M') if result.customer.created_at else 'N/A' }}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Applications -->
+                {% for app in result.applications %}
+                <div class="card shadow mb-4">
+                    <div class="card-header bg-dark text-white">
+                        <h5 class="mb-0">
+                            <i class="bi bi-file-earmark-text"></i> Application {{ app.application_number }}
+                            <span class="badge bg-info float-end">{{ app.service_type }}</span>
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <p><strong>Service Address:</strong> {{ app.service_address }}</p>
+                                <p><strong>Connection Size:</strong> {{ app.connection_size }}</p>
+                            </div>
+                            <div class="col-md-6">
+                                <p><strong>Current Status:</strong> 
+                                    <span class="badge 
+                                        {% if 'completed' in app.status.lower() or 'active' in app.status.lower() %}bg-success
+                                        {% elif 'pending' in app.status.lower() %}bg-warning
+                                        {% elif 'rejected' in app.status.lower() %}bg-danger
+                                        {% else %}bg-secondary{% endif %}">
+                                        {{ app.status }}
+                                    </span>
+                                </p>
+                                <p><strong>Applied:</strong> {{ app.created_at.strftime('%Y-%m-%d %H:%M') if app.created_at else 'N/A' }}</p>
+                            </div>
+                        </div>
+
+                        <!-- 7-Stage Timeline -->
+                        <h6 class="mt-4 mb-3"><strong>Application Progress:</strong></h6>
+                        <div class="timeline">
+                            <!-- Stage 1: Registration -->
+                            <div class="timeline-item stage-complete">
+                                <div class="d-flex align-items-start">
+                                    <div class="stage-icon icon-complete">
+                                        <i class="bi bi-check-lg"></i>
+                                    </div>
+                                    <div class="flex-grow-1">
+                                        <h6>1. Registration (Customer Care)</h6>
+                                        <p class="mb-1">Application received and registered</p>
+                                        <small class="text-muted">{{ app.created_at.strftime('%Y-%m-%d %H:%M') if app.created_at else 'N/A' }}</small>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Stage 2: Site Inspection -->
+                            {% if app.inspection %}
+                            <div class="timeline-item stage-complete">
+                                <div class="d-flex align-items-start">
+                                    <div class="stage-icon icon-complete">
+                                        <i class="bi bi-check-lg"></i>
+                                    </div>
+                                    <div class="flex-grow-1">
+                                        <h6>2. Site Inspection (TSP)</h6>
+                                        <p class="mb-1">
+                                            Zone: <span class="badge 
+                                                {% if app.inspection.zone_classification == 'GREEN' %}bg-success
+                                                {% elif app.inspection.zone_classification == 'GRAY' %}bg-secondary
+                                                {% else %}bg-danger{% endif %}">
+                                                {{ app.inspection.zone_classification }}
+                                            </span>
+                                        </p>
+                                        <p class="mb-1"><small>{{ app.inspection.notes }}</small></p>
+                                        <small class="text-muted">{{ app.inspection.inspection_date.strftime('%Y-%m-%d') if app.inspection.inspection_date else 'N/A' }}</small>
+                                    </div>
+                                </div>
+                            </div>
+                            {% else %}
+                            <div class="timeline-item stage-pending">
+                                <div class="d-flex align-items-start">
+                                    <div class="stage-icon icon-pending">
+                                        <i class="bi bi-clock"></i>
+                                    </div>
+                                    <div class="flex-grow-1">
+                                        <h6>2. Site Inspection (TSP)</h6>
+                                        <p class="mb-0 text-muted">Pending inspection by Technical Service Provider</p>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endif %}
+
+                            <!-- Stage 3: Engineering / Quotation -->
+                            {% if app.engineering %}
+                            <div class="timeline-item stage-complete">
+                                <div class="d-flex align-items-start">
+                                    <div class="stage-icon icon-complete">
+                                        <i class="bi bi-check-lg"></i>
+                                    </div>
+                                    <div class="flex-grow-1">
+                                        <h6>3. Engineering Design</h6>
+                                        <p class="mb-1">Design Status: <strong>{{ app.engineering.design_status }}</strong></p>
+                                        <small class="text-muted">{{ app.engineering.created_at.strftime('%Y-%m-%d %H:%M') if app.engineering.created_at else 'N/A' }}</small>
+                                    </div>
+                                </div>
+                            </div>
+                            {% elif app.quotations %}
+                            <div class="timeline-item stage-complete">
+                                <div class="d-flex align-items-start">
+                                    <div class="stage-icon icon-complete">
+                                        <i class="bi bi-check-lg"></i>
+                                    </div>
+                                    <div class="flex-grow-1">
+                                        <h6>3. Quotation (GREEN Zone)</h6>
+                                        <p class="mb-1">Quotation prepared by Customer Care</p>
+                                        <small class="text-muted">{{ app.quotations[0].created_at.strftime('%Y-%m-%d %H:%M') if app.quotations[0].created_at else 'N/A' }}</small>
+                                    </div>
+                                </div>
+                            </div>
+                            {% else %}
+                            <div class="timeline-item stage-pending">
+                                <div class="d-flex align-items-start">
+                                    <div class="stage-icon icon-pending">
+                                        <i class="bi bi-clock"></i>
+                                    </div>
+                                    <div class="flex-grow-1">
+                                        <h6>3. Engineering / Quotation</h6>
+                                        <p class="mb-0 text-muted">Awaiting engineering design or quotation</p>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endif %}
+
+                            <!-- Stage 4: Finance Approval -->
+                            {% if app.invoices %}
+                            <div class="timeline-item stage-complete">
+                                <div class="d-flex align-items-start">
+                                    <div class="stage-icon icon-complete">
+                                        <i class="bi bi-check-lg"></i>
+                                    </div>
+                                    <div class="flex-grow-1">
+                                        <h6>4. Finance Approval</h6>
+                                        {% for invoice in app.invoices %}
+                                        <p class="mb-1">
+                                            Invoice {{ invoice.invoice_number }}: 
+                                            <span class="badge {% if invoice.payment_status == 'paid' %}bg-success{% else %}bg-warning{% endif %}">
+                                                {{ invoice.payment_status }}
+                                            </span>
+                                            - ${{ "%.2f"|format(invoice.total_amount) }}
+                                        </p>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                            </div>
+                            {% else %}
+                            <div class="timeline-item stage-pending">
+                                <div class="d-flex align-items-start">
+                                    <div class="stage-icon icon-pending">
+                                        <i class="bi bi-clock"></i>
+                                    </div>
+                                    <div class="flex-grow-1">
+                                        <h6>4. Finance Approval</h6>
+                                        <p class="mb-0 text-muted">Pending finance review and invoice generation</p>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endif %}
+
+                            <!-- Stage 5: Warehouse (Meter Assignment) -->
+                            {% if app.meter %}
+                            <div class="timeline-item stage-complete">
+                                <div class="d-flex align-items-start">
+                                    <div class="stage-icon icon-complete">
+                                        <i class="bi bi-check-lg"></i>
+                                    </div>
+                                    <div class="flex-grow-1">
+                                        <h6>5. Meter Assignment (Warehouse)</h6>
+                                        <p class="mb-1">Meter ID: <strong>{{ app.meter.meter_id }}</strong></p>
+                                        <small class="text-muted">{{ app.meter.assignment_date.strftime('%Y-%m-%d') if app.meter.assignment_date else 'N/A' }}</small>
+                                    </div>
+                                </div>
+                            </div>
+                            {% else %}
+                            <div class="timeline-item stage-pending">
+                                <div class="d-flex align-items-start">
+                                    <div class="stage-icon icon-pending">
+                                        <i class="bi bi-clock"></i>
+                                    </div>
+                                    <div class="flex-grow-1">
+                                        <h6>5. Meter Assignment (Warehouse)</h6>
+                                        <p class="mb-0 text-muted">Waiting for meter allocation from warehouse</p>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endif %}
+
+                            <!-- Stage 6: Installation -->
+                            {% if app.installation %}
+                            <div class="timeline-item stage-complete">
+                                <div class="d-flex align-items-start">
+                                    <div class="stage-icon icon-complete">
+                                        <i class="bi bi-check-lg"></i>
+                                    </div>
+                                    <div class="flex-grow-1">
+                                        <h6>6. Installation (Business Unit)</h6>
+                                        <p class="mb-1">Status: <strong>{{ app.installation.status }}</strong></p>
+                                        <small class="text-muted">{{ app.installation.installation_date.strftime('%Y-%m-%d') if app.installation.installation_date else 'N/A' }}</small>
+                                    </div>
+                                </div>
+                            </div>
+                            {% else %}
+                            <div class="timeline-item stage-pending">
+                                <div class="d-flex align-items-start">
+                                    <div class="stage-icon icon-pending">
+                                        <i class="bi bi-clock"></i>
+                                    </div>
+                                    <div class="flex-grow-1">
+                                        <h6>6. Installation (Business Unit)</h6>
+                                        <p class="mb-0 text-muted">Pending installation by technician</p>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endif %}
+
+                            <!-- Stage 7: Service Activation -->
+                            {% if app.activation %}
+                            <div class="timeline-item stage-complete">
+                                <div class="d-flex align-items-start">
+                                    <div class="stage-icon icon-complete">
+                                        <i class="bi bi-check-lg"></i>
+                                    </div>
+                                    <div class="flex-grow-1">
+                                        <h6>7. Service Activation (Customer Service)</h6>
+                                        <p class="mb-1">Account Number: <strong>{{ app.activation.account_number }}</strong></p>
+                                        <p class="mb-1">Service Status: <strong>{{ app.activation.service_status }}</strong></p>
+                                        <small class="text-muted">{{ app.activation.activation_date.strftime('%Y-%m-%d') if app.activation.activation_date else 'N/A' }}</small>
+                                    </div>
+                                </div>
+                            </div>
+                            {% else %}
+                            <div class="timeline-item stage-pending">
+                                <div class="d-flex align-items-start">
+                                    <div class="stage-icon icon-pending">
+                                        <i class="bi bi-clock"></i>
+                                    </div>
+                                    <div class="flex-grow-1">
+                                        <h6>7. Service Activation (Customer Service)</h6>
+                                        <p class="mb-0 text-muted">Pending service activation and account setup</p>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Help Text -->
+        {% if not result and not error_message %}
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="card border-info">
+                    <div class="card-body text-center">
+                        <i class="bi bi-info-circle text-info" style="font-size: 3rem;"></i>
+                        <h5 class="mt-3">How to Track Your Application</h5>
+                        <p class="text-muted">
+                            Enter your Customer ID, Application Number, or Meter Number above to view the status 
+                            of your water or electricity service application. You can find these numbers on your 
+                            application confirmation email or any correspondence from WEB Bonaire.
+                        </p>
+                        <hr>
+                        <p class="mb-0">
+                            <strong>Need help?</strong> Contact us at 
+                            <a href="mailto:info@webbonaire.com">info@webbonaire.com</a> or 
+                            call <a href="tel:+5997158244">+599-715-8244</a>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <footer class="text-center text-muted py-4 mt-5">
+        <p>&copy; 2024 WEB Bonaire N.V. - Water & Energy Company Bonaire</p>
+        <p>
+            <i class="bi bi-telephone"></i> +599-715-8244 | 
+            <i class="bi bi-envelope"></i> info@webbonaire.com
+        </p>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

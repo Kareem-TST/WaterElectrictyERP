@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+
+{% block title %}Customer Care Dashboard{% endblock %}
+
+{% block content %}
+<h2><i class="bi bi-headset"></i> Customer Care Dashboard</h2>
+<p class="text-muted">Stage 1: Customer Registration & Stage 3A: GREEN Zone Quotations</p>
+
+<div class="row mt-4">
+    <div class="col-md-4">
+        <div class="stat-card">
+            <h2>{{ total_customers }}</h2>
+            <p>Total Customers</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card" style="background: linear-gradient(135deg, #28a745, #1e7e34);">
+            <h2>{{ pending_apps }}</h2>
+            <p>Pending Applications</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card" style="background: linear-gradient(135deg, #ffc107, #e0a800);">
+            <h2>{{ green_pending|length }}</h2>
+            <p>GREEN Zone Quotations</p>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-12">
+        <a href="{{ url_for('new_customer') }}" class="btn btn-success btn-lg mb-4">
+            <i class="bi bi-person-plus"></i> Register New Customer
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-clock-history"></i> Recent Applications
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>App #</th>
+                                <th>Customer</th>
+                                <th>Service</th>
+                                <th>Stage</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for app in applications %}
+                            <tr>
+                                <td><strong>{{ app.application_number }}</strong></td>
+                                <td>{{ app.customer.full_name }}</td>
+                                <td>
+                                    {% if app.service_type == 'electricity' %}
+                                        <i class="bi bi-lightning-charge text-warning"></i> Electricity
+                                    {% elif app.service_type == 'water' %}
+                                        <i class="bi bi-water text-primary"></i> Water
+                                    {% else %}
+                                        <i class="bi bi-water text-primary"></i> <i class="bi bi-lightning-charge text-warning"></i> Both
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <span class="workflow-stage stage-{{ app.current_stage }}">
+                                        {{ app.current_stage|upper }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <a href="{{ url_for('view_application', app_id=app.id) }}" class="btn btn-sm btn-outline-primary">
+                                        <i class="bi bi-eye"></i> View
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header" style="background-color: var(--web-green);">
+                <i class="bi bi-check-circle"></i> GREEN Zone - Pending Quotation
+            </div>
+            <div class="card-body">
+                {% if green_pending %}
+                    <div class="list-group">
+                        {% for app in green_pending %}
+                        <div class="list-group-item">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="mb-1">{{ app.customer.full_name }}</h6>
+                                    <small class="text-muted">{{ app.application_number }}</small>
+                                </div>
+                                <span class="badge badge-green">GREEN</span>
+                            </div>
+                            <small class="text-muted">
+                                <i class="bi bi-geo-alt"></i> 
+                                {{ app.customer.addresses[0].location_description if app.customer.addresses else 'N/A' }}
+                            </small>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-muted text-center">No GREEN zone applications pending quotation</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,184 @@
+{% extends "base.html" %}
+
+{% block title %}My Application - Customer Portal{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row mt-4">
+        <div class="col-12">
+            <h2><i class="bi bi-person-circle"></i> Welcome, {{ customer.full_name }}</h2>
+            <p class="text-muted">Customer ID: {{ customer.customer_id }}</p>
+        </div>
+    </div>
+    
+    <!-- Customer Info Card -->
+    <div class="row mt-3">
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <i class="bi bi-person-badge"></i> Your Information
+                </div>
+                <div class="card-body">
+                    <p><strong>Name:</strong> {{ customer.full_name }}</p>
+                    <p><strong>Customer ID:</strong> {{ customer.customer_id }}</p>
+                    <p><strong>Phone:</strong> {{ customer.contact_phone }}</p>
+                    <p><strong>Email:</strong> {{ customer.contact_email }}</p>
+                    <p><strong>Type:</strong> {{ customer.customer_type|capitalize }}</p>
+                    <p class="mb-0"><strong>Status:</strong> <span class="badge bg-success">{{ customer.status|upper }}</span></p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <i class="bi bi-file-earmark-text"></i> My Applications
+                </div>
+                <div class="card-body">
+                    {% if applications %}
+                        {% for app in applications %}
+                        <div class="card mb-3">
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-8">
+                                        <h5>{{ app.application_number }}</h5>
+                                        <p class="mb-1">
+                                            <strong>Service:</strong> 
+                                            {% if app.service_type == 'electricity' %}
+                                                <i class="bi bi-lightning-charge text-warning"></i> Electricity
+                                            {% elif app.service_type == 'water' %}
+                                                <i class="bi bi-water text-primary"></i> Water
+                                            {% else %}
+                                                <i class="bi bi-water text-primary"></i> <i class="bi bi-lightning-charge text-warning"></i> Both
+                                            {% endif %}
+                                        </p>
+                                        <p class="mb-1"><strong>Applied:</strong> {{ app.application_date.strftime('%Y-%m-%d') }}</p>
+                                        <p class="mb-1"><strong>Status:</strong> <span class="badge bg-info">{{ app.status }}</span></p>
+                                    </div>
+                                    <div class="col-md-4 text-end">
+                                        <span class="workflow-stage stage-{{ app.current_stage }}">
+                                            {{ app.current_stage|upper }}
+                                        </span>
+                                    </div>
+                                </div>
+                                
+                                <!-- Workflow Progress Bar -->
+                                <div class="mt-3">
+                                    <small class="text-muted">Application Progress:</small>
+                                    <div class="progress" style="height: 25px;">
+                                        {% set progress_map = {
+                                            'registration': 14,
+                                            'inspection': 28,
+                                            'engineering': 42,
+                                            'finance': 57,
+                                            'warehouse': 71,
+                                            'installation': 85,
+                                            'activation': 100
+                                        } %}
+                                        <div class="progress-bar {% if app.current_stage == 'activation' %}bg-success{% else %}bg-primary{% endif %}" 
+                                             role="progressbar" 
+                                             style="width: {{ progress_map.get(app.current_stage, 0) }}%"
+                                             aria-valuenow="{{ progress_map.get(app.current_stage, 0) }}" 
+                                             aria-valuemin="0" 
+                                             aria-valuemax="100">
+                                            {{ progress_map.get(app.current_stage, 0) }}%
+                                        </div>
+                                    </div>
+                                    <small class="text-muted">Stage {{ progress_map.get(app.current_stage, 0) // 14 }} of 7</small>
+                                </div>
+                                
+                                <!-- Status Details -->
+                                {% if app.inspection %}
+                                <div class="alert alert-{{ 'success' if app.inspection.zone_classification == 'GREEN' else ('warning' if app.inspection.zone_classification == 'GRAY' else 'danger') }} mt-3 mb-0">
+                                    <strong>Zone Classification:</strong> 
+                                    <span class="badge badge-{{ app.inspection.zone_classification|lower }}">
+                                        {{ app.inspection.zone_classification }}
+                                    </span>
+                                    <br>
+                                    <small>
+                                        {% if app.inspection.zone_classification == 'GREEN' %}
+                                            ✅ Great news! Your location has existing infrastructure. Estimated timeline: 10 days.
+                                        {% elif app.inspection.zone_classification == 'GRAY' %}
+                                            ⚠️ Minor infrastructure upgrades needed. Estimated timeline: 2-6 months.
+                                        {% else %}
+                                            🔴 Major infrastructure required. Estimated timeline: 6+ months.
+                                        {% endif %}
+                                    </small>
+                                </div>
+                                {% endif %}
+                                
+                                <!-- Quotation Info -->
+                                {% if app.quotation %}
+                                <div class="alert alert-success mt-3 mb-0">
+                                    <strong>Quotation Available:</strong> ${{ "%.2f"|format(app.quotation.total_amount) }}<br>
+                                    <small>Status: {{ app.quotation.status|upper }}</small>
+                                    {% if app.quotation.status == 'approved' %}
+                                        <br><small class="text-success">✅ Quotation approved! Awaiting payment.</small>
+                                    {% endif %}
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <p class="text-muted text-center">No applications found.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Active Services (if any) -->
+    {% if subscriptions %}
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <i class="bi bi-check-circle"></i> Active Services
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        {% for sub in subscriptions %}
+                        <div class="col-md-6 mb-3">
+                            <div class="card">
+                                <div class="card-body">
+                                    <h5>
+                                        {% if sub.service_type == 'electricity' %}
+                                            <i class="bi bi-lightning-charge text-warning"></i> Electricity
+                                        {% else %}
+                                            <i class="bi bi-water text-primary"></i> Water
+                                        {% endif %}
+                                    </h5>
+                                    <p class="mb-1"><strong>Connection Size:</strong> {{ sub.connection_size }}</p>
+                                    <p class="mb-1"><strong>Meter Number:</strong> {{ sub.meter_number }}</p>
+                                    <p class="mb-1"><strong>Active Since:</strong> {{ sub.subscription_date.strftime('%Y-%m-%d') }}</p>
+                                    <p class="mb-0"><strong>Status:</strong> <span class="badge bg-success">{{ sub.status|upper }}</span></p>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+    
+    <!-- Help Section -->
+    <div class="row mt-4 mb-5">
+        <div class="col-12">
+            <div class="card bg-light">
+                <div class="card-body">
+                    <h5><i class="bi bi-question-circle"></i> Need Help?</h5>
+                    <p class="mb-2">Contact WEB Bonaire customer service:</p>
+                    <ul class="list-unstyled">
+                        <li><i class="bi bi-telephone"></i> Phone: +599-717-8800</li>
+                        <li><i class="bi bi-envelope"></i> Email: service@webbonaire.com</li>
+                        <li><i class="bi bi-clock"></i> Office Hours: Mon-Fri 8:00-16:00</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

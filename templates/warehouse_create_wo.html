@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Create Work Order{% endblock %}
+{% block content %}
+<div class="col-md-8 mx-auto"><div class="card"><div class="card-header"><h4><i class="bi bi-file-earmark-text"></i> Create Work Order</h4></div><div class="card-body"><h5>Application: {{ application.application_number }}</h5><p>Customer: {{ customer.full_name }}</p><hr><form method="POST"><div class="mb-3"><label>Work Scope Description</label><textarea class="form-control" name="work_scope" rows="4" required>Standard {{ application.service_type }} installation as per engineering specifications.
+
+Customer Address: {{ customer.addresses[0].location_description if customer.addresses else 'N/A' }}
+
+{% if engineering %}
+Cable Length: {{ engineering.cable_length_required }}m
+Cable Gauge: {{ engineering.cable_gauge }}
+{% if engineering.transformer_upgrade_needed %}Transformer Upgrade Required{% endif %}
+{% endif %}
+</textarea></div><div class="alert alert-info"><strong>Meters will be automatically assigned:</strong><br>{% if application.service_type in ['electricity', 'both'] %}<i class="bi bi-lightning-charge"></i> Electricity meter<br>{% endif %}{% if application.service_type in ['water', 'both'] %}<i class="bi bi-water"></i> Water meter{% endif %}</div><div class="d-grid gap-2 d-md-flex justify-content-md-end"><a href="{{ url_for('warehouse_dashboard') }}" class="btn btn-secondary">Cancel</a><button type="submit" class="btn btn-success"><i class="bi bi-check-circle"></i> Create Work Order & Assign Meters</button></div></form></div></div></div>
+{% endblock %}

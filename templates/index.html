@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block title %}Welcome - WEB Bonaire N.V.{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center mt-5">
+        <div class="col-md-8 text-center">
+            <h1 class="display-3 mb-4">
+                <i class="bi bi-water text-primary"></i> 
+                <i class="bi bi-lightning-charge text-warning"></i>
+            </h1>
+            <h2 class="mb-4">WEB Bonaire N.V.</h2>
+            <h5 class="text-muted mb-5">Water & Energy Company Bonaire</h5>
+            
+            <p class="lead mb-5">
+                Complete Utility Management System<br>
+                Streamlined workflow from customer registration to service activation
+            </p>
+            
+            <a href="{{ url_for('login') }}" class="btn btn-primary btn-lg">
+                <i class="bi bi-box-arrow-in-right"></i> Staff Login
+            </a>
+        </div>
+    </div>
+    
+    <div class="row mt-5">
+        <div class="col-md-4 text-center mb-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <i class="bi bi-person-check" style="font-size: 3rem; color: var(--web-blue);"></i>
+                    <h5 class="card-title mt-3">Customer Registration</h5>
+                    <p class="card-text">Unified customer ID system with complete intake management</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4 text-center mb-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <i class="bi bi-geo-alt" style="font-size: 3rem; color: var(--web-green);"></i>
+                    <h5 class="card-title mt-3">Zone Classification</h5>
+                    <p class="card-text">GREEN/GRAY/RED infrastructure-based workflow routing</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4 text-center mb-4">
+            <div class="card h-100">
+                <div class="card-body">
+                    <i class="bi bi-check2-circle" style="font-size: 3rem; color: var(--web-green);"></i>
+                    <h5 class="card-title mt-3">End-to-End Tracking</h5>
+                    <p class="card-text">7-stage workflow with complete visibility and approvals</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row mt-4">
+        <div class="col-12 text-center">
+            <hr class="my-4">
+            <p class="text-muted">
+                <small>Demo System • Population: ~27,000 customers • Services: Electricity & Water</small>
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

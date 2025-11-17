@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Finance Dashboard{% endblock %}
+{% block content %}
+<h2><i class="bi bi-cash-stack"></i> Finance Dashboard</h2>
+<div class="row mt-4">
+    <div class="col-md-4"><div class="stat-card"><h2>{{ pending_quotations|length }}</h2><p>Pending Approval</p></div></div>
+    <div class="col-md-4"><div class="stat-card" style="background: linear-gradient(135deg, #ffc107, #e0a800);"><h2>{{ total_pending }}</h2><p>Pending Payments</p></div></div>
+    <div class="col-md-4"><div class="stat-card" style="background: linear-gradient(135deg, #28a745, #1e7e34);"><h2>{{ total_paid }}</h2><p>Paid Invoices</p></div></div>
+</div>
+<div class="row mt-4">
+    <div class="col-md-6">
+        <div class="card"><div class="card-header">Pending Quotations</div><div class="card-body">
+        {% if pending_quotations %}{% for q in pending_quotations %}<div class="card mb-2"><div class="card-body"><h6>{{ q.quotation_number }}</h6><p class="mb-1">Amount: ${{ "%.2f"|format(q.total_amount) }}</p><form method="POST" action="{{ url_for('approve_quotation_finance', quot_id=q.id) }}"><button type="submit" class="btn btn-success btn-sm">Approve</button></form></div></div>{% endfor %}{% else %}<p class="text-center text-muted">No pending quotations</p>{% endif %}
+        </div></div>
+    </div>
+    <div class="col-md-6">
+        <div class="card"><div class="card-header">Recent Invoices</div><div class="card-body"><table class="table table-sm"><thead><tr><th>Invoice #</th><th>Customer</th><th>Amount</th><th>Status</th><th>Action</th></tr></thead><tbody>
+        {% for inv in recent_invoices %}<tr><td>{{ inv.invoice_number }}</td><td>{{ inv.customer_id }}</td><td>${{ "%.2f"|format(inv.total_amount) }}</td><td><span class="badge bg-{{ 'success' if inv.payment_status == 'paid' else 'warning' }}">{{ inv.payment_status }}</span></td><td>{% if inv.payment_status == 'pending' %}<form method="POST" action="{{ url_for('mark_invoice_paid', invoice_id=inv.id) }}" style="display:inline;"><input type="hidden" name="payment_method" value="bank_transfer"><button type="submit" class="btn btn-sm btn-success">Mark Paid</button></form>{% endif %}</td></tr>{% endfor %}
+        </tbody></table></div></div>
+    </div>
+</div>
+{% endblock %}

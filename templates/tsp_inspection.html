@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Create Inspection{% endblock %}
+{% block content %}
+<div class="col-md-8 mx-auto">
+    <div class="card">
+        <div class="card-header"><h4><i class="bi bi-geo-alt"></i> Site Inspection</h4></div>
+        <div class="card-body">
+            <h5>Application: {{ application.application_number }}</h5>
+            <p>Customer: {{ application.customer.full_name }}</p>
+            <hr>
+            <form method="POST">
+                <div class="mb-3">
+                    <label class="form-label">Zone Classification *</label>
+                    <select class="form-select" name="zone_classification" required>
+                        <option value="GREEN">🟢 GREEN - Existing infrastructure with capacity</option>
+                        <option value="GRAY">⚫ GRAY - Edge of infrastructure, minor upgrades needed</option>
+                        <option value="RED">🔴 RED - No infrastructure, major investment required</option>
+                    </select>
+                </div>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">GPS Latitude</label>
+                        <input type="number" step="0.0001" class="form-control" name="gps_latitude" value="12.1513">
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">GPS Longitude</label>
+                        <input type="number" step="0.0001" class="form-control" name="gps_longitude" value="-68.2774">
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Nearest Transformer ID</label>
+                        <input type="text" class="form-control" name="nearest_transformer_id" placeholder="TR-XXX-###">
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Distance (meters)</label>
+                        <input type="number" step="0.1" class="form-control" name="distance_to_transformer">
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Grid Capacity Available (kVA)</label>
+                    <input type="number" step="0.1" class="form-control" name="grid_capacity">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Access Route Description</label>
+                    <textarea class="form-control" name="access_route" rows="2"></textarea>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Infrastructure Notes</label>
+                    <textarea class="form-control" name="infrastructure_notes" rows="3"></textarea>
+                </div>
+                <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                    <a href="{{ url_for('tsp_dashboard') }}" class="btn btn-secondary">Cancel</a>
+                    <button type="submit" class="btn btn-success"><i class="bi bi-check-circle"></i> Submit Inspection</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

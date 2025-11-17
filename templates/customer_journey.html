@@ -1,0 +1,299 @@
+{% extends "base.html" %}
+{% block title %}Customer Journey - {{ customer.full_name }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Customer Header -->
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h2><i class="bi bi-person-badge"></i> {{ customer.full_name }}</h2>
+                    <p class="text-muted mb-0">Customer ID: <strong>{{ customer.customer_id }}</strong></p>
+                </div>
+                <div>
+                    <a href="{{ url_for('export_customer_report_pdf', customer_id=customer.customer_id) }}" 
+                       class="btn btn-danger">
+                        <i class="bi bi-file-pdf"></i> Export PDF Report
+                    </a>
+                    <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">
+                        <i class="bi bi-arrow-left"></i> Back
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Customer Info Card -->
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="bi bi-info-circle"></i> Customer Information</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <strong>Full Name:</strong><br>{{ customer.full_name }}
+                        </div>
+                        <div class="col-md-3">
+                            <strong>ID Number:</strong><br>{{ customer.id_number }}
+                        </div>
+                        <div class="col-md-3">
+                            <strong>Contact Phone:</strong><br>{{ customer.contact_phone }}
+                        </div>
+                        <div class="col-md-3">
+                            <strong>Email:</strong><br>{{ customer.contact_email or 'N/A' }}
+                        </div>
+                    </div>
+                    <hr>
+                    <div class="row">
+                        <div class="col-md-3">
+                            <strong>Customer Type:</strong><br>
+                            <span class="badge bg-info">{{ customer.customer_type.title() if customer.customer_type else 'N/A' }}</span>
+                        </div>
+                        <div class="col-md-3">
+                            <strong>Registration Date:</strong><br>{{ customer.registration_date.strftime('%Y-%m-%d') }}
+                        </div>
+                        <div class="col-md-3">
+                            <strong>Status:</strong><br>
+                            <span class="badge bg-{{ 'success' if customer.status == 'active' else 'warning' }}">
+                                {{ customer.status.upper() }}
+                            </span>
+                        </div>
+                        <div class="col-md-3">
+                            <strong>Total Applications:</strong><br>{{ journey_data|length }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Applications Journey -->
+    {% for journey in journey_data %}
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="bi bi-diagram-3"></i> 
+                        Application {{ journey.application.application_number }} 
+                        - {{ journey.application.service_type.upper() }}
+                    </h5>
+                    <div>
+                        <span class="badge bg-light text-dark">{{ journey.current_stage.upper() }}</span>
+                        <span class="badge bg-warning">{{ journey.progress_percent|int }}% Complete</span>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <!-- Progress Bar -->
+                    <div class="mb-4">
+                        <div class="progress" style="height: 30px;">
+                            <div class="progress-bar bg-success progress-bar-striped" 
+                                 role="progressbar" 
+                                 style="width: {{ journey.progress_percent }}%"
+                                 aria-valuenow="{{ journey.progress_percent }}" 
+                                 aria-valuemin="0" 
+                                 aria-valuemax="100">
+                                Stage {{ journey.stages|length }} of 7
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Timeline -->
+                    <div class="timeline">
+                        {% for key, stage in journey.stages.items() %}
+                        <div class="timeline-item {{ 'completed' if stage.status == 'completed' else 'pending' }}">
+                            <div class="timeline-marker">
+                                <i class="bi bi-{{ 'check-circle-fill' if stage.status == 'completed' else 'circle' }}"></i>
+                            </div>
+                            <div class="timeline-content">
+                                <h6 class="mb-1">
+                                    <strong>Stage {{ stage.stage }}: {{ stage.name }}</strong>
+                                    {% if stage.date %}
+                                    <span class="text-muted small">- {{ stage.date.strftime('%Y-%m-%d %H:%M') }}</span>
+                                    {% endif %}
+                                </h6>
+                                <div class="mt-2">
+                                    {% for field, value in stage.data.items() %}
+                                    <span class="badge bg-light text-dark me-2">
+                                        {{ field|replace('_', ' ')|title }}: 
+                                        {% if field == 'zone' %}
+                                            <span class="badge badge-{{ value|lower if value else 'secondary' }}">{{ value }}</span>
+                                        {% elif field.endswith('_cost') or field.startswith('estimated_') %}
+                                            ${{ "%.2f"|format(value) }}
+                                        {% else %}
+                                            {{ value }}
+                                        {% endif %}
+                                    </span>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+
+    <!-- Invoices Section -->
+    {% if invoices %}
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="mb-0"><i class="bi bi-receipt"></i> Invoices ({{ invoices|length }})</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Invoice #</th>
+                                    <th>Issue Date</th>
+                                    <th>Due Date</th>
+                                    <th>Amount</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for invoice in invoices %}
+                                <tr>
+                                    <td><strong>{{ invoice.invoice_number }}</strong></td>
+                                    <td>{{ invoice.issue_date.strftime('%Y-%m-%d') }}</td>
+                                    <td>{{ invoice.due_date.strftime('%Y-%m-%d') }}</td>
+                                    <td>${{ "%.2f"|format(invoice.total_amount) }}</td>
+                                    <td>
+                                        <span class="badge bg-{{ 'success' if invoice.payment_status == 'paid' else 'warning' }}">
+                                            {{ invoice.payment_status.upper() }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <a href="{{ url_for('export_invoice_pdf', invoice_id=invoice.id) }}" 
+                                           class="btn btn-sm btn-danger" title="Download PDF">
+                                            <i class="bi bi-file-pdf"></i> PDF
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Activity Log Section -->
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0"><i class="bi bi-clock-history"></i> Recent Activity (Last 50 Actions)</h5>
+                </div>
+                <div class="card-body">
+                    {% if activity_logs %}
+                    <div class="table-responsive" style="max-height: 400px; overflow-y: auto;">
+                        <table class="table table-sm table-striped">
+                            <thead class="sticky-top bg-light">
+                                <tr>
+                                    <th>Date/Time</th>
+                                    <th>User</th>
+                                    <th>Action</th>
+                                    <th>Description</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for log in activity_logs %}
+                                <tr>
+                                    <td style="white-space: nowrap;">{{ log.timestamp.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+                                    <td>{{ log.user_name }}</td>
+                                    <td>
+                                        <span class="badge bg-{{ 'success' if log.action_type == 'create' else ('warning' if log.action_type == 'update' else 'info') }}">
+                                            {{ log.action_type.upper() }}
+                                        </span>
+                                    </td>
+                                    <td>{{ log.description }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <p class="text-muted text-center">No activity logs found for this customer.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.timeline {
+    position: relative;
+    padding-left: 40px;
+}
+
+.timeline-item {
+    position: relative;
+    padding-bottom: 30px;
+}
+
+.timeline-item:not(:last-child):before {
+    content: '';
+    position: absolute;
+    left: -28px;
+    top: 30px;
+    width: 2px;
+    height: calc(100% - 10px);
+    background: #dee2e6;
+}
+
+.timeline-item.completed:not(:last-child):before {
+    background: #28a745;
+}
+
+.timeline-marker {
+    position: absolute;
+    left: -40px;
+    top: 0;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.timeline-item.completed .timeline-marker i {
+    color: #28a745;
+    font-size: 24px;
+}
+
+.timeline-item.pending .timeline-marker i {
+    color: #6c757d;
+    font-size: 24px;
+}
+
+.timeline-content {
+    background: #f8f9fa;
+    padding: 15px;
+    border-radius: 8px;
+    border-left: 4px solid #dee2e6;
+}
+
+.timeline-item.completed .timeline-content {
+    border-left-color: #28a745;
+}
+
+.badge-green { background-color: #28a745; color: white; }
+.badge-gray { background-color: #6c757d; color: white; }
+.badge-red { background-color: #dc3545; color: white; }
+</style>
+{% endblock %}

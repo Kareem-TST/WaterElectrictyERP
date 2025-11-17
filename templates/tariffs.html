@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Tariffs{% endblock %}
+{% block content %}
+<h2><i class="bi bi-currency-dollar"></i> Tariffs (Effective August 1, 2025)</h2>
+<div class="alert alert-info mt-3"><i class="bi bi-info-circle"></i> All tariffs are approved by ACM (Autoriteit Consument & Markt)</div>
+<div class="row mt-4">
+    <div class="col-md-6">
+        <div class="card"><div class="card-header" style="background-color: #ffc107; color: black;"><i class="bi bi-lightning-charge"></i> Electricity Tariffs</div><div class="card-body"><div class="table-responsive"><table class="table table-striped table-sm"><thead><tr><th>Connection</th><th>Fixed Fee</th><th>Subsidy</th><th>Net Fee</th><th>Variable</th><th>Connection Fee</th></tr></thead><tbody>
+        {% for tariff in electricity_tariffs %}<tr><td><strong>{{ tariff.connection_size }}</strong></td><td>${{ "%.2f"|format(tariff.fixed_fee_monthly) }}</td><td>${{ "%.2f"|format(tariff.government_subsidy) }}</td><td><strong>${{ "%.2f"|format(tariff.net_fixed_fee) }}</strong></td><td>${{ "%.3f"|format(tariff.variable_rate) }}/kWh</td><td>${{ "%.2f"|format(tariff.connection_fee) }}</td></tr>{% endfor %}
+        </tbody></table></div><div class="alert alert-success mt-3 small"><strong>Pre-Paid (Pagabon):</strong> $0.4492/kWh all-inclusive (up to 3×35A)</div></div></div>
+    </div>
+    <div class="col-md-6">
+        <div class="card"><div class="card-header" style="background-color: #007bff; color: white;"><i class="bi bi-water"></i> Water Tariffs</div><div class="card-body"><div class="table-responsive"><table class="table table-striped table-sm"><thead><tr><th>Size</th><th>Fixed Fee</th><th>Subsidy</th><th>Net Fee</th><th>Variable</th><th>Connection Fee</th></tr></thead><tbody>
+        {% for tariff in water_tariffs %}<tr><td><strong>{{ tariff.connection_size }}</strong></td><td>${{ "%.2f"|format(tariff.fixed_fee_monthly) }}</td><td>${{ "%.2f"|format(tariff.government_subsidy) }}</td><td><strong>${{ "%.2f"|format(tariff.net_fixed_fee) }}</strong></td><td>${{ "%.3f"|format(tariff.variable_rate) }}/m³</td><td>${{ "%.2f"|format(tariff.connection_fee) }}</td></tr>{% endfor %}
+        </tbody></table></div><div class="alert alert-info mt-3 small"><strong>Water Truck Rate:</strong> $4.928/m³<br><strong>Uniform Variable:</strong> $4.055/m³ (all sizes)</div></div></div>
+    </div>
+</div>
+{% endblock %}

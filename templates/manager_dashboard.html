@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+
+{% block title %}Manager Dashboard{% endblock %}
+
+{% block content %}
+<h2><i class="bi bi-graph-up"></i> Manager Dashboard</h2>
+<p class="text-muted">Approval Workflow & Project Oversight</p>
+
+<div class="row mt-4">
+    <div class="col-md-4">
+        <div class="stat-card" style="background: linear-gradient(135deg, #ff6b6b, #ee5a6f);">
+            <h2>{{ pending_finance|length }}</h2>
+            <p>Pending Finance Approval</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card" style="background: linear-gradient(135deg, #4ecdc4, #44a08d);">
+            <h2>{{ pending_technical|length }}</h2>
+            <p>Pending Technical Approval</p>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="stat-card" style="background: linear-gradient(135deg, #feca57, #ff9ff3);">
+            <h2>{{ budget_alerts|length }}</h2>
+            <p>Budget Alerts</p>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-clipboard-check"></i> Pending Finance Approval
+            </div>
+            <div class="card-body">
+                {% if pending_finance %}
+                    {% for quot in pending_finance %}
+                    <div class="card mb-3">
+                        <div class="card-body">
+                            <h6>{{ quot.quotation_number }}</h6>
+                            <p class="mb-1"><strong>Customer:</strong> {{ quot.application.customer.full_name }}</p>
+                            <p class="mb-1"><strong>Zone:</strong> <span class="badge badge-{{ quot.zone|lower }}">{{ quot.zone }}</span></p>
+                            <p class="mb-1"><strong>Amount:</strong> ${{ "%.2f"|format(quot.total_amount) }}</p>
+                            
+                            {% if current_user.department == 'Finance' and current_user.role == 'manager' %}
+                            <form method="POST" action="{{ url_for('approve_quotation_finance', quot_id=quot.id) }}" class="mt-2">
+                                <div class="mb-2">
+                                    <textarea name="comments" class="form-control form-control-sm" placeholder="Approval comments (optional)" rows="2"></textarea>
+                                </div>
+                                <button type="submit" class="btn btn-success btn-sm">
+                                    <i class="bi bi-check-circle"></i> Approve (Finance)
+                                </button>
+                                <a href="{{ url_for('view_application', app_id=quot.application_id) }}" class="btn btn-info btn-sm">
+                                    <i class="bi bi-eye"></i> View Details
+                                </a>
+                            </form>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-muted text-center">No quotations pending finance approval</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-tools"></i> Pending Technical Approval
+            </div>
+            <div class="card-body">
+                {% if pending_technical %}
+                    {% for quot in pending_technical %}
+                    <div class="card mb-3">
+                        <div class="card-body">
+                            <h6>{{ quot.quotation_number }}</h6>
+                            <p class="mb-1"><strong>Customer:</strong> {{ quot.application.customer.full_name }}</p>
+                            <p class="mb-1"><strong>Zone:</strong> <span class="badge badge-{{ quot.zone|lower }}">{{ quot.zone }}</span></p>
+                            <p class="mb-1"><strong>Amount:</strong> ${{ "%.2f"|format(quot.total_amount) }}</p>
+                            <p class="mb-1 text-success"><i class="bi bi-check"></i> Finance Approved</p>
+                            
+                            {% if current_user.role in ['manager', 'admin'] %}
+                            <form method="POST" action="{{ url_for('approve_quotation_technical', quot_id=quot.id) }}" class="mt-2">
+                                <div class="mb-2">
+                                    <textarea name="comments" class="form-control form-control-sm" placeholder="Approval comments (optional)" rows="2"></textarea>
+                                </div>
+                                <button type="submit" class="btn btn-success btn-sm">
+                                    <i class="bi bi-check-circle"></i> Approve (Technical)
+                                </button>
+                                <a href="{{ url_for('view_application', app_id=quot.application_id) }}" class="btn btn-info btn-sm">
+                                    <i class="bi bi-eye"></i> View Details
+                                </a>
+                            </form>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-muted text-center">No quotations pending technical approval</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <i class="bi bi-diagram-3"></i> Active Engineering Projects
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Application</th>
+                                <th>Customer</th>
+                                <th>Zone</th>
+                                <th>Status</th>
+                                <th>Budget</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for eng in active_engineering %}
+                            <tr>
+                                <td>{{ eng.application.application_number }}</td>
+                                <td>{{ eng.application.customer.full_name }}</td>
+                                <td><span class="badge badge-{{ eng.zone|lower }}">{{ eng.zone }}</span></td>
+                                <td>
+                                    {% if eng.final_completed %}
+                                        <span class="badge bg-success">Final Complete</span>
+                                    {% elif eng.preliminary_completed %}
+                                        <span class="badge bg-warning">Preliminary Complete</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">In Progress</span>
+                                    {% endif %}
+                                </td>
+                                <td>${{ "%.2f"|format(eng.customer_contribution) }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

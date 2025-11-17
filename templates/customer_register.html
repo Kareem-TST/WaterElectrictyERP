@@ -1,0 +1,238 @@
+{% extends "base.html" %}
+
+{% block title %}Customer Registration{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center mt-4">
+        <div class="col-md-10">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0"><i class="bi bi-clipboard-plus"></i> Apply for Water & Electricity Service</h4>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle"></i> <strong>Welcome!</strong> Complete this form to apply for water and/or electricity service. 
+                        After submission, you'll receive login credentials to track your application.
+                    </div>
+                    
+                    <form method="POST" action="{{ url_for('customer_register') }}">
+                        <!-- Personal Information -->
+                        <h5 class="border-bottom pb-2 mb-3 mt-4">
+                            <i class="bi bi-person-badge"></i> Personal Information
+                        </h5>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="full_name" class="form-label">Full Name *</label>
+                                <input type="text" class="form-control" id="full_name" name="full_name" required 
+                                       placeholder="Juan Carlos Martina">
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                <label for="id_number" class="form-label">ID Number / Passport *</label>
+                                <input type="text" class="form-control" id="id_number" name="id_number" required 
+                                       placeholder="BON-1985-12345">
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="contact_phone" class="form-label">Phone Number *</label>
+                                <input type="tel" class="form-control" id="contact_phone" name="contact_phone" required 
+                                       placeholder="+599-717-XXXX">
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                <label for="contact_email" class="form-label">Email Address *</label>
+                                <input type="email" class="form-control" id="contact_email" name="contact_email" required 
+                                       placeholder="your.email@example.com">
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="customer_type" class="form-label">Customer Type *</label>
+                            <select class="form-select" id="customer_type" name="customer_type" required>
+                                <option value="">-- Select --</option>
+                                <option value="residential">Residential</option>
+                                <option value="commercial">Commercial</option>
+                                <option value="industrial">Industrial</option>
+                            </select>
+                        </div>
+                        
+                        <!-- Property Information -->
+                        <h5 class="border-bottom pb-2 mb-3 mt-4">
+                            <i class="bi bi-house-door"></i> Property Information
+                        </h5>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="property_type" class="form-label">Property Type *</label>
+                                <select class="form-select" id="property_type" name="property_type" required>
+                                    <option value="">-- Select --</option>
+                                    <option value="house">House</option>
+                                    <option value="apartment">Apartment</option>
+                                    <option value="commercial">Commercial Building</option>
+                                </select>
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                <label for="building_type" class="form-label">Building Type *</label>
+                                <select class="form-select" id="building_type" name="building_type" required>
+                                    <option value="">-- Select --</option>
+                                    <option value="residential">Residential</option>
+                                    <option value="hotel">Hotel</option>
+                                    <option value="retail">Retail/Shop</option>
+                                    <option value="utility">Utility Building</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="location_description" class="form-label">Property Address / Location Description *</label>
+                            <textarea class="form-control" id="location_description" name="location_description" rows="3" required 
+                                      placeholder="Example: Kaya Grandi 45, near the pharmacy, Kralendijk"></textarea>
+                            <small class="form-text text-muted">
+                                <i class="bi bi-info-circle"></i> Provide detailed directions since Bonaire doesn't use formal street addresses
+                            </small>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="gps_latitude" class="form-label">GPS Latitude (optional)</label>
+                                <input type="number" step="0.0001" class="form-control" id="gps_latitude" name="gps_latitude" 
+                                       placeholder="12.1513">
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                <label for="gps_longitude" class="form-label">GPS Longitude (optional)</label>
+                                <input type="number" step="0.0001" class="form-control" id="gps_longitude" name="gps_longitude" 
+                                       placeholder="-68.2774">
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="ownership_status" class="form-label">Ownership Status *</label>
+                            <select class="form-select" id="ownership_status" name="ownership_status" required>
+                                <option value="">-- Select --</option>
+                                <option value="owner">Owner</option>
+                                <option value="renter">Renter</option>
+                            </select>
+                        </div>
+                        
+                        <!-- Service Request -->
+                        <h5 class="border-bottom pb-2 mb-3 mt-4">
+                            <i class="bi bi-toggles"></i> Service Request
+                        </h5>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Services Requested *</label>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="service_type" id="service_both" value="both" checked>
+                                <label class="form-check-label" for="service_both">
+                                    <i class="bi bi-water text-primary"></i> <i class="bi bi-lightning-charge text-warning"></i> 
+                                    <strong>Both Water & Electricity</strong> (Recommended)
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="service_type" id="service_electricity" value="electricity">
+                                <label class="form-check-label" for="service_electricity">
+                                    <i class="bi bi-lightning-charge text-warning"></i> Electricity Only
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="service_type" id="service_water" value="water">
+                                <label class="form-check-label" for="service_water">
+                                    <i class="bi bi-water text-primary"></i> Water Only
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <!-- Connection Size Preferences -->
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="electricity_connection_size" class="form-label">Electricity Connection Size (if applicable)</label>
+                                <select class="form-select" id="electricity_connection_size" name="electricity_connection_size">
+                                    <option value="">-- Select --</option>
+                                    <option value="1×25A">1×25A (Small residential)</option>
+                                    <option value="1×35A">1×35A (Standard residential)</option>
+                                    <option value="3×25A">3×25A (Apartment)</option>
+                                    <option value="3×35A" selected>3×35A (Standard home - Recommended)</option>
+                                    <option value="3×50A">3×50A (Large home)</option>
+                                    <option value="3×63A">3×63A (Commercial small)</option>
+                                </select>
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                <label for="water_connection_size" class="form-label">Water Connection Size (if applicable)</label>
+                                <select class="form-select" id="water_connection_size" name="water_connection_size">
+                                    <option value="">-- Select --</option>
+                                    <option value='½"' selected>½" (Standard residential - 100% subsidy!)</option>
+                                    <option value='¾"'>¾" (Large home)</option>
+                                    <option value='1"'>1" (Small commercial)</option>
+                                    <option value='1½"'>1½" (Commercial)</option>
+                                    <option value='2"'>2" (Large commercial)</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <!-- Additional Comments -->
+                        <div class="mb-3">
+                            <label for="comments" class="form-label">Additional Comments (optional)</label>
+                            <textarea class="form-control" id="comments" name="comments" rows="3" 
+                                      placeholder="Any special requirements or questions..."></textarea>
+                        </div>
+                        
+                        <!-- Agreement -->
+                        <div class="mb-3">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="agree_terms" name="agree_terms" required>
+                                <label class="form-check-label" for="agree_terms">
+                                    I confirm that all information provided is accurate and I agree to WEB Bonaire's terms of service *
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <!-- Submit -->
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-between mt-4">
+                            <a href="{{ url_for('index') }}" class="btn btn-secondary btn-lg">
+                                <i class="bi bi-arrow-left"></i> Back
+                            </a>
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="bi bi-send"></i> Submit Application
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            
+            <!-- Information Box -->
+            <div class="row mt-4 mb-5">
+                <div class="col-md-6">
+                    <div class="alert alert-success">
+                        <h6><i class="bi bi-clock-history"></i> What Happens Next?</h6>
+                        <ol class="small mb-0">
+                            <li>Your application is submitted</li>
+                            <li>You receive login credentials via email</li>
+                            <li>We schedule a site inspection</li>
+                            <li>You receive a quotation</li>
+                            <li>After payment, installation is scheduled</li>
+                        </ol>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="alert alert-info">
+                        <h6><i class="bi bi-currency-dollar"></i> Estimated Costs</h6>
+                        <ul class="small mb-0">
+                            <li><strong>Electricity (3×35A):</strong> $1,793.95 connection</li>
+                            <li><strong>Water (½"):</strong> $1,221.38 connection</li>
+                            <li><strong>Monthly (3×35A + ½"):</strong> ~$30.48</li>
+                            <li><em>+ variable charges based on usage</em></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

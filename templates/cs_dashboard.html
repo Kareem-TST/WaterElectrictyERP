@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Customer Service{% endblock %}
+{% block content %}
+<h2><i class="bi bi-headset"></i> Customer Service Dashboard</h2>
+<div class="row mt-4">
+    <div class="col-md-6"><div class="stat-card"><h2>{{ pending_activation|length }}</h2><p>Pending Activation</p></div></div>
+    <div class="col-md-6"><div class="stat-card" style="background: linear-gradient(135deg, #28a745, #1e7e34);"><h2>{{ recent_activations|length }}</h2><p>Recent Activations</p></div></div>
+</div>
+<div class="row mt-4">
+    <div class="col-md-6">
+        <div class="card"><div class="card-header">Pending Service Activation</div><div class="card-body">
+        {% if pending_activation %}{% for inst in pending_activation %}<div class="list-group-item mb-2"><h6>Customer: {{ inst.customer_id }}</h6><p class="mb-1">Meter: {{ inst.meter_serial_number }}</p><p class="mb-1">Completed: {{ inst.installation_date.strftime('%Y-%m-%d') }}</p><form method="POST" action="{{ url_for('activate_service', inst_id=inst.id) }}"><input type="hidden" name="service_type" value="electricity"><button type="submit" class="btn btn-success btn-sm"><i class="bi bi-check-circle"></i> Activate Service</button></form></div>{% endfor %}{% else %}<p class="text-muted text-center">No installations pending activation</p>{% endif %}
+        </div></div>
+    </div>
+    <div class="col-md-6">
+        <div class="card"><div class="card-header">Recent Activations</div><div class="card-body">
+        {% for act in recent_activations %}<div class="list-group-item mb-2"><small>{{ act.activation_date.strftime('%Y-%m-%d %H:%M') }}</small><h6>{{ act.customer_id }}</h6><p class="mb-0 small">Service: {{ act.service_type|capitalize }}</p><span class="badge bg-success">Active</span></div>{% endfor %}
+        </div></div>
+    </div>
+</div>
+{% endblock %}

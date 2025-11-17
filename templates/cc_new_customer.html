@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+
+{% block title %}New Customer Registration{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8 mx-auto">
+        <div class="card">
+            <div class="card-header">
+                <h4><i class="bi bi-person-plus"></i> New Customer Registration</h4>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('new_customer') }}">
+                    <h5 class="border-bottom pb-2 mb-3">Customer Information</h5>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="full_name" class="form-label">Full Name *</label>
+                            <input type="text" class="form-control" id="full_name" name="full_name" required>
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="id_number" class="form-label">ID Number / Passport *</label>
+                            <input type="text" class="form-control" id="id_number" name="id_number" required>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="contact_phone" class="form-label">Phone Number *</label>
+                            <input type="tel" class="form-control" id="contact_phone" name="contact_phone" placeholder="+599-717-XXXX" required>
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="contact_email" class="form-label">Email</label>
+                            <input type="email" class="form-control" id="contact_email" name="contact_email">
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="customer_type" class="form-label">Customer Type *</label>
+                        <select class="form-select" id="customer_type" name="customer_type" required>
+                            <option value="">-- Select --</option>
+                            <option value="residential">Residential</option>
+                            <option value="commercial">Commercial</option>
+                            <option value="industrial">Industrial</option>
+                        </select>
+                    </div>
+                    
+                    <h5 class="border-bottom pb-2 mb-3 mt-4">Property Information</h5>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="property_type" class="form-label">Property Type *</label>
+                            <select class="form-select" id="property_type" name="property_type" required>
+                                <option value="">-- Select --</option>
+                                <option value="house">House</option>
+                                <option value="apartment">Apartment</option>
+                                <option value="commercial">Commercial</option>
+                            </select>
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="building_type" class="form-label">Building Type *</label>
+                            <select class="form-select" id="building_type" name="building_type" required>
+                                <option value="">-- Select --</option>
+                                <option value="residential">Residential</option>
+                                <option value="hotel">Hotel</option>
+                                <option value="retail">Retail</option>
+                                <option value="utility">Utility Building</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="location_description" class="form-label">Location Description *</label>
+                        <textarea class="form-control" id="location_description" name="location_description" rows="3" placeholder="e.g., Kaya Grandi 45, Kralendijk" required></textarea>
+                        <small class="form-text text-muted">No formal address required - text description is sufficient</small>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="ownership_status" class="form-label">Ownership Status *</label>
+                        <select class="form-select" id="ownership_status" name="ownership_status" required>
+                            <option value="">-- Select --</option>
+                            <option value="owner">Owner</option>
+                            <option value="renter">Renter</option>
+                        </select>
+                    </div>
+                    
+                    <h5 class="border-bottom pb-2 mb-3 mt-4">Service Request</h5>
+                    
+                    <div class="mb-3">
+                        <label for="service_type" class="form-label">Service Type *</label>
+                        <select class="form-select" id="service_type" name="service_type" required>
+                            <option value="">-- Select --</option>
+                            <option value="electricity">Electricity Only</option>
+                            <option value="water">Water Only</option>
+                            <option value="both">Both (Electricity + Water)</option>
+                        </select>
+                    </div>
+                    
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-4">
+                        <a href="{{ url_for('customer_care_dashboard') }}" class="btn btn-secondary">
+                            <i class="bi bi-x-circle"></i> Cancel
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-check-circle"></i> Submit Application
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

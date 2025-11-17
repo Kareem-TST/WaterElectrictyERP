@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Warehouse{% endblock %}
+{% block content %}
+<h2><i class="bi bi-box-seam"></i> Warehouse Dashboard</h2>
+<div class="row mt-4">
+    <div class="col-md-4"><div class="stat-card"><h2>{{ paid_apps|length }}</h2><p>Ready for Work Order</p></div></div>
+    <div class="col-md-4"><div class="stat-card" style="background: linear-gradient(135deg, #17a2b8, #138496);"><h2>{{ available_electric_meters }}</h2><p>Electric Meters</p></div></div>
+    <div class="col-md-4"><div class="stat-card" style="background: linear-gradient(135deg, #007bff, #0056b3);"><h2>{{ available_water_meters }}</h2><p>Water Meters</p></div></div>
+</div>
+<div class="row mt-4">
+    <div class="col-md-6">
+        <div class="card"><div class="card-header">Ready for Work Order (Payment Received)</div><div class="card-body">
+        {% if paid_apps %}{% for app in paid_apps %}<div class="list-group-item mb-2"><h6>{{ app.application_number }}</h6><p class="mb-1">{{ app.customer.full_name }}</p><a href="{{ url_for('create_work_order', app_id=app.id) }}" class="btn btn-primary btn-sm"><i class="bi bi-file-earmark-text"></i> Create Work Order</a></div>{% endfor %}{% else %}<p class="text-muted text-center">No applications ready for work order</p>{% endif %}
+        </div></div>
+    </div>
+    <div class="col-md-6">
+        <div class="card"><div class="card-header">Active Work Orders</div><div class="card-body">
+        {% if active_work_orders %}{% for wo in active_work_orders %}<div class="list-group-item mb-2"><h6>{{ wo.work_order_number }}</h6><p class="mb-1">{{ wo.customer.full_name }}</p><span class="badge bg-warning">{{ wo.assigned_business_unit }}</span></div>{% endfor %}{% else %}<p class="text-muted text-center">No active work orders</p>{% endif %}
+        </div></div>
+    </div>
+</div>
+{% endblock %}

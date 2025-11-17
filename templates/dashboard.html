@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="text-center mt-5">
+    <h2>Welcome to WEB Bonaire N.V.</h2>
+    <p class="lead">Utility Management System</p>
+    <p class="text-muted">You are logged in as <strong>{{ current_user.full_name }}</strong></p>
+    <p class="text-muted">Department: <strong>{{ current_user.department }}</strong></p>
+    <hr class="my-4">
+    <p>Use the sidebar navigation to access your department functions.</p>
+</div>
+{% endblock %}

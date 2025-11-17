@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}System Reports{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2><i class="bi bi-graph-up-arrow"></i> System Reports & Analytics</h2>
+    <a href="{{ url_for('super_admin_dashboard') }}" class="btn btn-secondary">
+        <i class="bi bi-arrow-left"></i> Back to Admin Panel
+    </a>
+</div>
+
+<div class="row">
+    <div class="col-md-3 mb-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <h2 class="text-primary">{{ stats.total_customers }}</h2>
+                <p class="mb-0">Total Customers</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <h2 class="text-success">{{ stats.active_subscriptions }}</h2>
+                <p class="mb-0">Active Subscriptions</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <h2 class="text-warning">{{ stats.pending_applications }}</h2>
+                <p class="mb-0">Pending Applications</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <h2 class="text-info">{{ stats.paid_invoices }}/{{ stats.paid_invoices + stats.pending_invoices }}</h2>
+                <p class="mb-0">Paid Invoices</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header"><i class="bi bi-geo-alt"></i> Zone Distribution</div>
+            <div class="card-body">
+                <div class="progress mb-2" style="height: 30px;">
+                    <div class="progress-bar bg-success" style="width: {{ (stats.green_zone / (stats.green_zone + stats.gray_zone + stats.red_zone) * 100) if (stats.green_zone + stats.gray_zone + stats.red_zone) > 0 else 0 }}%">
+                        GREEN: {{ stats.green_zone }}
+                    </div>
+                    <div class="progress-bar bg-secondary" style="width: {{ (stats.gray_zone / (stats.green_zone + stats.gray_zone + stats.red_zone) * 100) if (stats.green_zone + stats.gray_zone + stats.red_zone) > 0 else 0 }}%">
+                        GRAY: {{ stats.gray_zone }}
+                    </div>
+                    <div class="progress-bar bg-danger" style="width: {{ (stats.red_zone / (stats.green_zone + stats.gray_zone + stats.red_zone) * 100) if (stats.green_zone + stats.gray_zone + stats.red_zone) > 0 else 0 }}%">
+                        RED: {{ stats.red_zone }}
+                    </div>
+                </div>
+                <ul class="list-unstyled mt-3">
+                    <li><span class="badge badge-green">GREEN</span> {{ stats.green_zone }} locations ({{ "%.1f"|format((stats.green_zone / (stats.green_zone + stats.gray_zone + stats.red_zone) * 100) if (stats.green_zone + stats.gray_zone + stats.red_zone) > 0 else 0) }}%)</li>
+                    <li><span class="badge badge-gray">GRAY</span> {{ stats.gray_zone }} locations ({{ "%.1f"|format((stats.gray_zone / (stats.green_zone + stats.gray_zone + stats.red_zone) * 100) if (stats.green_zone + stats.gray_zone + stats.red_zone) > 0 else 0) }}%)</li>
+                    <li><span class="badge badge-red">RED</span> {{ stats.red_zone }} locations ({{ "%.1f"|format((stats.red_zone / (stats.green_zone + stats.gray_zone + stats.red_zone) * 100) if (stats.green_zone + stats.gray_zone + stats.red_zone) > 0 else 0) }}%)</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header"><i class="bi bi-cash-stack"></i> Payment Status</div>
+            <div class="card-body">
+                <div class="progress mb-2" style="height: 30px;">
+                    <div class="progress-bar bg-success" style="width: {{ (stats.paid_invoices / (stats.paid_invoices + stats.pending_invoices) * 100) if (stats.paid_invoices + stats.pending_invoices) > 0 else 0 }}%">
+                        Paid: {{ stats.paid_invoices }}
+                    </div>
+                    <div class="progress-bar bg-warning" style="width: {{ (stats.pending_invoices / (stats.paid_invoices + stats.pending_invoices) * 100) if (stats.paid_invoices + stats.pending_invoices) > 0 else 0 }}%">
+                        Pending: {{ stats.pending_invoices }}
+                    </div>
+                </div>
+                <ul class="list-unstyled mt-3">
+                    <li><span class="badge bg-success">PAID</span> {{ stats.paid_invoices }} invoices ({{ "%.1f"|format((stats.paid_invoices / (stats.paid_invoices + stats.pending_invoices) * 100) if (stats.paid_invoices + stats.pending_invoices) > 0 else 0) }}%)</li>
+                    <li><span class="badge bg-warning">PENDING</span> {{ stats.pending_invoices }} invoices ({{ "%.1f"|format((stats.pending_invoices / (stats.paid_invoices + stats.pending_invoices) * 100) if (stats.paid_invoices + stats.pending_invoices) > 0 else 0) }}%)</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
